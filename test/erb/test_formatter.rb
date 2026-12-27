@@ -11,6 +11,19 @@ class ERB::TestFormatter < Minitest::Test
     assert_equal("<div>\n  asdf\n</div>\n", ERB::Formatter.format("<div        > asdf    </div>"))
   end
 
+  def test_block_with_trailing_conditional
+    %w[if unless].each do |keyword|
+      template = <<~ERB
+        <section>
+          <%= tag.div do %>
+            <span>Item</span>
+          <% end #{keyword} visible? %>
+        </section>
+      ERB
+      assert_equal(template, ERB::Formatter.format(template))
+    end
+  end
+
   def test_fixtures
     Dir["#{__dir__}/../fixtures/*.html.erb"].shuffle.each do |erb_path|
       expected_path = erb_path.chomp('.erb') + '.expected.erb'
